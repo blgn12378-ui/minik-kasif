@@ -1,0 +1,18 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ses kaydı</title>
+<style>body{font:1.05rem sans-serif;max-width:520px;margin:auto;padding:14px}button{font:inherit;padding:14px;margin:4px 4px 4px 0;border-radius:12px;border:1px solid #888}div{border-bottom:1px solid #ccc;padding:10px 0}</style>
+<h1>Ses kaydı</h1><p>Sessiz bir yerde Kaydet’e bas, cümleyi oku, Durdur’a bas. Hepsi bitince en alttan indir.</p><main></main><p id="n"></p><button id="d">sesler.js dosyasını indir</button>
+<script>
+const L=["Bu hangi harfle başlıyor?", "Resmin adı hangisi?", "Eksik harf hangisi?", "Kaç tane var?", "Toplam kaç eder?", "Çarpım kaç eder?", "Sonuç kaç?", "Bu hangi renk?", "Bu hangi şekil?", "Karışınca hangi renk olur?", "Bu hangi hayvan?", "Bu hayvan nasıl ses çıkarır?", "Bu hayvan nerede yaşar?", "Bu ne?", "Meyve mi, sebze mi?", "Genelde ne renktir?", "Nerede gider?", "Bunu kim kullanır?", "Bu kim?", "Nerede çalışır?", "İşinde ne kullanır?", "Zıt anlamlısı hangisi?", "Harika", "Bir daha dene", "Aferin"];
+let S={},rec;try{S=JSON.parse(localStorage.getItem('sesler'))||{}}catch(e){}
+const say=()=>n.textContent=Object.keys(S).length+' / '+L.length+' kaydedildi';
+L.forEach((t,i)=>{const d=document.createElement('div');d.innerHTML='<b></b><br><button>Kaydet</button><button>Dinle</button> <span></span>';
+d.querySelector('b').textContent=(i+1)+'. '+t;const [r,p]=d.querySelectorAll('button'),m=d.querySelector('span');if(S[t])m.textContent='✅';
+p.onclick=()=>S[t]&&new Audio(S[t]).play();
+r.onclick=async()=>{if(rec){if(rec.btn===r)rec.stop();return}
+try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),c=[],x=new MediaRecorder(st,{audioBitsPerSecond:32000});rec=x;x.btn=r;
+x.ondataavailable=e=>c.push(e.data);x.onstop=()=>{st.getTracks().forEach(k=>k.stop());rec=null;r.textContent='Kaydet';const f=new FileReader();f.onload=()=>{S[t]=f.result;m.textContent='✅';say();try{localStorage.setItem('sesler',JSON.stringify(S))}catch(e){}};f.readAsDataURL(new Blob(c,{type:x.mimeType}))};
+x.start();r.textContent='⏹ Durdur'}catch(e){alert('Mikrofon açılamadı. Chrome’da aç ve mikrofon iznini ver.')}};
+document.querySelector('main').append(d)});
+document.getElementById('d').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['window.SESLER='+JSON.stringify(S)],{type:'text/javascript'}));a.download='sesler.js';a.click()};
+say();
+</script></html>
